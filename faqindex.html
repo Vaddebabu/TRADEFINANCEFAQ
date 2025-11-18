@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trade Finance Q&A Community</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            background-color: #f4f4f9;
+        }
+        header {
+            text-align: center;
+            padding: 10px 0;
+            border-bottom: 2px solid #333;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #004085;
+        }
+        .question-card { 
+            background-color: #fff;
+            border: 1px solid #cce5ff; 
+            padding: 15px; 
+            margin-bottom: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .question-card h4 {
+            color: #004085;
+            margin-top: 0;
+        }
+        .answer-input { 
+            margin-top: 15px; 
+            padding: 10px;
+            border-top: 1px dashed #ccc;
+        }
+        input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        #questionText {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        #answerText {
+            width: 80%;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🏛️ Trade Finance Q&A Community</h1>
+        <p>Ask a question or share your expertise on Letters of Credit, Guarantees, Factoring, and more.</p>
+    </header>
+
+    <hr>
+
+    <h2>Ask a New Question</h2>
+    <form id="questionForm">
+        <input type="text" id="questionText" placeholder="Your Trade Finance Question..." required>
+        <button type="submit">Post Question</button>
+    </form>
+
+    <hr>
+
+    <h2>Questions Feed</h2>
+    <div id="questionsContainer">
+        </div>
+
+    <script>
+        const questionsContainer = document.getElementById('questionsContainer');
+        const questionForm = document.getElementById('questionForm');
+
+        // Load existing data from the browser's Local Storage or use defaults
+        let questions = JSON.parse(localStorage.getItem('tradeFinanceQuestions')) || [
+            { id: 1, text: "What is the difference between a standby Letter of Credit (SBLC) and a Bank Guarantee (BG)?", answers: ["The SBLC is governed by ISP98/UCP600, while a BG is typically governed by URDG758. Functionally, an SBLC is often seen as a financing mechanism, and a BG is strictly a guarantee.", "Both serve as security, but the governing rules and jurisdictional nuances often differ."], timestamp: Date.now() - 50000000 },
+            { id: 2, text: "Can anyone explain the concept of 'without recourse' factoring?", answers: ["'Without recourse' factoring means the factor (buyer of the receivables) bears the credit risk if the debtor (your customer) fails to pay. This provides the seller (you) with protection against bad debt."], timestamp: Date.now() - 20000000 }
+        ];
+
+        // Function to save the current data to the browser's local storage
+        function saveQuestions() {
+            localStorage.setItem('tradeFinanceQuestions', JSON.stringify(questions));
+        }
+
+        // Function to render all questions onto the page
+        function renderQuestions() {
+            questionsContainer.innerHTML = ''; // Clear existing content
+
+            // Sort by latest (most recent questions first)
+            questions.sort((a, b) => b.timestamp - a.timestamp);
+
+            questions.forEach(q => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                
+                // Answers List
+                const answersList = q.answers.length > 0
+                    ? `<ul>${q.answers.map(a => `<li>- ${a}</li>`).join('')}</ul>`
+                    : '<p style="color: #666;">No answers yet. Be the first!</p>';
+
+                card.innerHTML = `
+                    <h4>❓ ${q.text}</h4>
+                    <p><strong>Answers (${q.answers.length}):</strong></p>
+                    ${answersList}
+                    
+                    <div class="answer-input">
+                        <input type="text" id="answerText-${q.id}" placeholder="Your expert answer..." style="width: 80%; padding: 8px;">
+                        <button onclick="submitAnswer(${q.id})">Submit Answer</button>
+                    </div>
+                `;
+                questionsContainer.appendChild(card);
+            });
+        }
+
+        // Handle New Question Submission
+        questionForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newQuestionText = document.getElementById('questionText').value;
+
+            if (newQuestionText.trim() === "") return;
+
+            const newQuestion = {
+                id: Date.now(), // Unique ID
+                text: newQuestionText,
+                answers: [],
+                timestamp: Date.now()
+            };
+
+            questions.unshift(newQuestion); // Add to the start
+            saveQuestions();
+            renderQuestions();
+            document.getElementById('questionText').value = ''; // Clear the input
+        });
+
+        // Handle Answer Submission
+        window.submitAnswer = function(questionId) {
+            const answerInput = document.getElementById(`answerText-${questionId}`);
+            const answerText = answerInput.value;
+
+            if (answerText.trim() === "") return;
+
+            const questionIndex = questions.findIndex(q => q.id === questionId);
+            if (questionIndex !== -1) {
+                questions[questionIndex].answers.push(answerText);
+                saveQuestions();
+                renderQuestions(); // Re-render to show the new answer
+            }
+        }
+
+        // Initial load of the feed
+        renderQuestions();
+    </script>
+
+</body>
+</html>
